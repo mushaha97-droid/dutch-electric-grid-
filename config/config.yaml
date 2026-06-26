@@ -1,0 +1,75 @@
+# ---------------------------------------------------------------------------
+# Central configuration for the NL grid-congestion + solar-curtailment model.
+#
+# All tariffs, system specs, and curtailment/bridge parameters live here so
+# nothing economic or assumption-laden is hard-coded in src/.
+#
+# Figures tagged [VERIFY] are leads from docs/research-report.md that MUST be
+# confirmed against the live primary source before publication.
+# ---------------------------------------------------------------------------
+
+tariffs:
+  currency: EUR
+  # All-in residential price (commodity + energy tax + network + VAT).
+  retail_eur_per_kwh: 0.30                  # [VERIFY] order of 0.28-0.35, CBS/ACM 2026
+  # Compensation for surplus exported beyond what is netted.
+  terugleververgoeding_eur_per_kwh: 0.07   # [VERIFY] supplier-set, regulated minimum
+  # Household annual consumption — used to split curtailed kWh into the
+  # netted bucket (offsets consumption, ~retail) vs surplus (~terugleveren).
+  annual_consumption_kwh: 3500             # [VERIFY] typical NL household
+  # Net-metering (salderingsregeling) status for 2026.
+  saldering_fraction: 1.0                   # full netting in 2026; abolition 2027-01-01 [VERIFY]
+
+system:
+  # Representative residential rooftop system (the worked-example unit).
+  capacity_kwp: 3.5
+  tilt_deg: 35
+  azimuth_deg: 180            # pvlib convention: 180 = due south
+  inverter_ac_cap_kw: 3.0     # AC cap; clipping interacts with curtailment
+  # Effective fleet-representative derate applied to AC output. Larger than a
+  # bare wiring/soiling figure on purpose: it pulls a textbook 35°-south yield
+  # (~1000 kWh/kWp, PVGIS-validated) down to the NL fleet average (~900) by
+  # folding in orientation spread, shading, snow, mismatch, inverter part-load,
+  # degradation and availability. Set to ~0.14 to model an optimal system. [VERIFY]
+  losses_fraction: 0.235
+  location:
+    # Anchor: Utrecht province (the structural-freeze case study) at De Bilt,
+    # which is co-located with KNMI station 260 so the KNMI cross-check (2.2)
+    # uses the same spot. [VERIFY] swap to a rural high-solar gemeente for the
+    # curtailment-loss worked example if desired (see research report).
+    name: "Utrecht / De Bilt (KNMI station 260)"
+    latitude: 52.10
+    longitude: 5.18
+    altitude: 2
+    tz: "Europe/Amsterdam"
+
+irradiance:
+  source: pvgis                       # pvgis (default, no key) | knmi (NL cross-check)
+  pvgis_radiation_database: "PVGIS-SARAH3"   # [VERIFY] current default database
+  years: [2010, 2020]                 # multi-year window averaged into a typical year
+  reference_year: 2019                # non-leap year used to index the typical 8760 profile
+  decomposition_model: erbs           # used only when input is GHI-only (e.g. KNMI)
+  transposition_model: perez
+  temperature_model: sapm
+
+curtailment_scenario:
+  # EXPLICIT, adjustable curtailment assumption (NOT a measured correlation).
+  # On the sunniest days, the operator curtails the household's peak-export
+  # hours; these knobs define that scenario and feed a sensitivity analysis.
+  threshold_pct_of_peak: 0.8         # curtail hours above this fraction of system peak export
+  hours_per_event: 4                 # max curtailed hours per day (event duration)
+  sunniest_days_count: 40            # apply curtailment on the N sunniest days/year
+
+bridge:
+  # EXPLICIT, DOCUMENTED, ADJUSTABLE ASSUMPTION (not a proven correlation):
+  # feed-in (teruglevering) congestion SEVERITY (0..3, from congestion.py) scales
+  # the base curtailment_scenario UP. These factors are the tunable knobs (a
+  # future UI slider). Severity 0 -> no curtailment; 3 -> most aggressive.
+  #   days_factor      scales sunniest_days_count   (more days curtailed)
+  #   hours_factor     scales hours_per_event       (longer events)
+  #   threshold_factor scales threshold_pct_of_peak DOWN (more hours qualify)
+  severity_scaling:
+    0: { days_factor: 0.0, hours_factor: 0.0,  threshold_factor: 1.0 }  # available
+    1: { days_factor: 0.3, hours_factor: 0.5,  threshold_factor: 1.0 }  # limited
+    2: { days_factor: 0.6, hours_factor: 0.75, threshold_factor: 0.9 }  # under_study
+    3: { days_factor: 1.0, hours_factor: 1.0,  threshold_factor: 0.8 }  # congested

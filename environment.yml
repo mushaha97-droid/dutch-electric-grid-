@@ -1,0 +1,22 @@
+name: nl-grid-congestion
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.11
+  # --- geospatial core ---
+  - geopandas
+  - pyarrow            # GeoParquet read/write
+  - openpyxl           # read .xlsx (ACM congestion register snapshot)
+  # --- modelling ---
+  - pvlib
+  - pandas
+  - numpy
+  # --- visualisation / output ---
+  - folium
+  - plotly
+  - matplotlib         # static screenshot/preview render
+  # --- io ---
+  - requests
+  # --- notebooks / tests ---
+  - jupyter
+  - pytest
