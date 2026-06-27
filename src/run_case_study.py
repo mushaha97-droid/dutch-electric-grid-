@@ -45,11 +45,26 @@ LEVEL = "gemeente"
 ANCHORS = ["Utrecht", "Borger-Odoorn"]
 
 
+ACM_URL = "https://www.acm.nl/system/files/documents/digitale-gegevens-netbeheerders-congestiegebieden.xlsx"
+
+
+def _ensure_acm_xlsx() -> Path:
+    """Download the ACM congestion register XLSX if it isn't cached locally."""
+    if ACM_XLSX.exists() and ACM_XLSX.stat().st_size > 0:
+        return ACM_XLSX
+    import requests
+    RAW.mkdir(parents=True, exist_ok=True)
+    resp = requests.get(ACM_URL, headers={"User-Agent": "nl-grid-congestion"}, timeout=120)
+    resp.raise_for_status()
+    ACM_XLSX.write_bytes(resp.content)
+    return ACM_XLSX
+
+
 def _ensure_national_snapshot() -> Path:
     """Derive the national province snapshot CSV from the ACM register if absent."""
     if NATIONAL_SNAPSHOT.exists():
         return NATIONAL_SNAPSHOT
-    va = pd.read_excel(ACM_XLSX, sheet_name="Vooraankondiging", header=0)
+    va = pd.read_excel(_ensure_acm_xlsx(), sheet_name="Vooraankondiging", header=0)
     c = va.columns
     nb, iid, loc, eind, richting, besch = c[2], c[3], c[5], c[7], c[11], c[14]
     afn = lambda r: "vooraankondiging" if str(r).strip() in ("Afname", "Beide") else "geen melding"

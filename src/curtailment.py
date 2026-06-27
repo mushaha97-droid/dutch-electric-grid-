@@ -49,14 +49,16 @@ def detect_peak_export_hours(gen: pd.Series, scenario: dict) -> pd.DatetimeIndex
     return kept.index.sort_values()
 
 
-def apply_curtailment(gen: pd.Series, scenario: dict) -> dict:
+def apply_curtailment(gen: pd.Series, scenario: dict, tariffs: dict | None = None) -> dict:
     """Lost kWh and a two-bucket euro loss (netted vs surplus) for `scenario`.
 
-    Tariffs and annual consumption are read from config.yaml. Returns a dict
-    with curtailed_kwh, the netted/surplus kWh split, the two euro buckets and
-    their total, plus context fields for reporting.
+    Tariffs and annual consumption default to config.yaml but can be overridden
+    via `tariffs` (e.g. live dashboard sliders). Returns a dict with
+    curtailed_kwh, the netted/surplus kWh split, the two euro buckets and their
+    total, plus context fields for reporting.
     """
-    tariffs = load_config()["tariffs"]
+    if tariffs is None:
+        tariffs = load_config()["tariffs"]
     peak_hours = detect_peak_export_hours(gen, scenario)
     curtailed_kwh = float(gen.loc[peak_hours].sum())
 

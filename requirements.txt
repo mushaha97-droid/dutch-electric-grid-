@@ -1,0 +1,13 @@
+# pip dependencies for Streamlit Community Cloud (cloud uses pip, not conda).
+# Local development uses environment.yml (conda-forge) instead.
+streamlit
+geopandas
+pyarrow
+openpyxl
+pvlib
+pandas
+numpy
+folium
+plotly
+matplotlib
+requests

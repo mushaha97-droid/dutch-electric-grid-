@@ -20,3 +20,7 @@ dependencies:
   # --- notebooks / tests ---
   - jupyter
   - pytest
+  # --- interactive dashboard (pip: conda-forge lacks a recent build on py3.14) ---
+  - pip
+  - pip:
+      - streamlit>=1.40

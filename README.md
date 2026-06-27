@@ -64,6 +64,22 @@ pytest                        # test suite
 The data spike behind the congestion source is in
 [`notebooks/congestion_spike.ipynb`](notebooks/congestion_spike.ipynb).
 
+## Interactive dashboard (Streamlit)
+
+A live, Power BI-style front-end over the same `src/` modules — sidebar sliders
+for the PV system, tariffs and curtailment scenario; an interactive map, KPI
+tiles, a top-areas bar chart, and an hourly generation profile with the curtailed
+hours highlighted. Everything recomputes as you move the controls.
+
+```bash
+streamlit run streamlit_app.py        # opens http://localhost:8501
+```
+
+**Deploy free on Streamlit Community Cloud:** push this repo to GitHub →
+[share.streamlit.io](https://share.streamlit.io) → pick the repo → main file
+`streamlit_app.py` (it installs from `requirements.txt`). The app auto-downloads
+the boundaries/PVGIS/ACM data it needs on first run, so no data files need committing.
+
 ## Critical gotcha
 
 Official Dutch geodata is in **EPSG:28992** (Rijksdriehoek). Web maps need
