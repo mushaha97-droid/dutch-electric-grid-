@@ -8,6 +8,11 @@ It produces a **pre-computed static map** (Folium/Leaflet → `docs/`) hosted fr
 on GitHub Pages — no live backend. A Streamlit front-end may be added later as an
 optional extra.
 
+## 🔗 Live
+
+- **Interactive map (GitHub Pages):** https://mushaha97-droid.github.io/dutch-electric-grid-/
+- **Live dashboard (Streamlit):** _deploy via share.streamlit.io and paste the `https://…streamlit.app` link here_
+
 ## What it does
 
 Two layers and a bridge (full detail in [`docs/methodology.md`](docs/methodology.md)):
