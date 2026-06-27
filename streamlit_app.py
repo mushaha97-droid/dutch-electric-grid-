@@ -25,6 +25,45 @@ SNAPSHOT_DATE = "2026-06-25"
 STATUS_COLOURS = {"available": "#2ca25f", "limited": "#fec44f",
                   "under_study": "#fe9929", "congested": "#de2d26"}
 
+EXPLAINER = """
+**In one line:** this map estimates how much money a typical household with solar
+panels could lose each year because the local electricity grid is too full to
+accept all the solar power those panels produce.
+
+**⚡ What is "electricity grid congestion"?**
+Think of the power grid like a network of roads. Every cable and substation can
+only carry so much electricity at once. In much of the Netherlands those "roads"
+are now full at busy moments — that's *congestion* (Dutch: *netcongestie* /
+*transportschaarste*). It happens in two directions:
+- **Afname (offtake)** — power you *take from* the grid (factories, heat pumps,
+  EV charging). When this is full, new or larger connections can be refused —
+  the "connection freeze" (e.g. the whole province of Utrecht).
+- **Teruglevering / feed-in** — power you *send back into* the grid, which is
+  exactly what rooftop solar does on a sunny day. When this is full, the grid
+  can't absorb all the solar being pushed in.
+
+**☀️ What is "solar curtailment"?**
+On bright days, huge numbers of panels feed in at the same moment. If the local
+grid can't take it, your inverter is automatically throttled or briefly switched
+off. Your panels *could* have made more electricity, but it is "curtailed" —
+thrown away. Every curtailed kilowatt-hour is energy, and money, you don't
+receive. This dashboard converts that into an estimated **€ lost per year**.
+
+**🗺️ How to read it.** Each area is shaded by the estimated euros lost per year
+for one representative rooftop system — pale = little or none, deep red = the
+most. Change the system, prices and assumptions in the sidebar; pick an area
+lower down to see its details and which hours get curtailed.
+
+**🚦 The congestion status of each area**
+🟢 *available* — capacity free · 🟡 *limited* — getting tight ·
+🟠 *under study* — operator is investigating congestion (early warning) ·
+🔴 *congested* — grid is full, curtailment most likely.
+
+> ⚠️ The euro figures rest on a transparent **assumption** about how often
+> congestion actually leads to a household being curtailed — they show a
+> realistic scenario, **not** a guaranteed bill.
+"""
+
 
 # --- cached heavy steps ----------------------------------------------------
 @st.cache_data(show_spinner="Modelling hourly PV generation (PVGIS)…")
@@ -113,9 +152,13 @@ def main():
                "Curtailment is a **documented assumption** (feed-in severity → curtailment), "
                f"not a measured value. Congestion snapshot: ACM register, {SNAPSHOT_DATE}.")
 
+    with st.expander("📖 New here? What am I looking at? (plain-English explainer)", expanded=True):
+        st.markdown(EXPLAINER)
+
     sb = st.sidebar
     sb.header("Controls")
-    level = sb.radio("Map granularity", ["gemeente", "provincie"], horizontal=True)
+    level = sb.radio("Map granularity", ["gemeente", "provincie"], horizontal=True,
+                     help="Show the map by municipality (gemeente) or by province.")
 
     with sb.expander("PV system", expanded=True):
         capacity = st.slider("Capacity (kWp)", 1.0, 10.0, float(sysd["capacity_kwp"]), 0.5)
@@ -156,8 +199,11 @@ def main():
 
     left, right = st.columns([3, 2])
     left.subheader("Modelled lost €/year")
+    left.caption("Deeper red = more money a typical solar home loses per year because "
+                 "the grid can't accept its solar at peak times. Hover an area for its status and figures.")
     left.plotly_chart(map_fig(gdf), use_container_width=True)
-    right.subheader(f"Top {15} {level}s by lost €")
+    right.subheader(f"Top 15 {level}s by lost €")
+    right.caption("Where the modelled annual loss is highest.")
     right.plotly_chart(bar_fig(gdf), use_container_width=True)
 
     st.divider()
