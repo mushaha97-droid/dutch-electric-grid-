@@ -2,6 +2,7 @@
 # Local development uses environment.yml (conda-forge) instead.
 streamlit
 geopandas
+pyogrio        # geopandas IO engine (reads GeoJSON on Streamlit Cloud)
 pyarrow
 openpyxl
 pvlib

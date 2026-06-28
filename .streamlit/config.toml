@@ -1,0 +1,7 @@
+[theme]
+base = "light"
+primaryColor = "#de2d26"
+font = "sans serif"
+
+[server]
+headless = true
