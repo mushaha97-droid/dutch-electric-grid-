@@ -11,7 +11,7 @@ optional extra.
 ## 🔗 Live
 
 - **Interactive map (GitHub Pages):** https://mushaha97-droid.github.io/dutch-electric-grid-/
-- **Live dashboard (Streamlit):** _deploy via share.streamlit.io and paste the `https://…streamlit.app` link here_
+- **Live dashboard (Streamlit):** https://7eocyeexkvkttyjio4zsos.streamlit.app/
 
 ## What it does
 
